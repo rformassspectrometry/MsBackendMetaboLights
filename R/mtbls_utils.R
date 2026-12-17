@@ -328,8 +328,6 @@ mtbls_cached_data_files <- function(mtblsId = character(),
 #'
 #' @importFrom BiocFileCache BiocFileCache
 #'
-#' @importFrom progress progress_bar
-#'
 #' @importMethodsFrom BiocFileCache bfcrpath bfcmeta<-
 #'
 #' @importFrom utils capture.output URLencode
@@ -423,6 +421,14 @@ mtbls_cached_data_files <- function(mtblsId = character(),
     bfcmeta(bfc, name = "MTBLS", overwrite = TRUE) <- x
 }
 
+.bfc_cache_files2 <- function(x, bfc, mtblsAssayId = "MTBLS_1") {
+    ## bfcadd(bfc, rname = "MTBLS39_1_CS063A.cdf", fpath = <url>)
+    ## bfcrpath() ... arguments to pass to `bfcadd()`. fname = "exact"
+    ## maybe use `bfcpath()` to just display the path of the resource without
+    ## bfcadd() and, if not there, manyally call bfcadd? aaah, does only take
+    ## rids, not rname.
+}
+
 #' Helper's helper to just run the caching operation on a provided set of
 #' files.
 #'
@@ -432,23 +438,21 @@ mtbls_cached_data_files <- function(mtblsId = character(),
 .bfc_cache_files <- function(x, bfc, mtblsAssayId = "MTBLS_1") {
     if (length(mtblsAssayId))
         mtblsAssayId <- rep(mtblsAssayId, length(x))
-    pb <- progress_bar$new(format = paste0("[:bar] :current/:",
-                                           "total (:percent) in ",
-                                           ":elapsed"),
-                           total = length(x), clear = FALSE)
-    unlist(lapply(1:length(x), function(i) {
-        pb$tick()
-        invisible(capture.output(suppressMessages(
-            f <- retry(bfcrpath(bfc, x[[i]], fname = "exact"),
-                       sleep_mult = .sleep_mult(), verbose = TRUE,
-                       retry_on = .RETRY_PATTERN, warningsAsErrors = TRUE))))
-        if (length(f) && !grepl(paste0("^", mtblsAssayId[[i]]), basename(f))) {
+    unlist(lapply(seq_along(x), function(i) {
+        f <- retry(bfcrpath(bfc, x[i], fname = "exact"),
+                   sleep_mult = .sleep_mult(), verbose = TRUE,
+                   retry_on = .RETRY_PATTERN, warningsAsErrors = TRUE)
+        if (length(f) && !grepl(paste0("^", mtblsAssayId[i]), basename(f))) {
             ## Rename file name to <MTBLS>_<ASSAY_ID>_<FILENAME> to avoid
             ## overwriting files from other data sets with same file name
-            fnew <- file.path(dirname(f),
-                              paste0(mtblsAssayId[[i]], "_", basename(f)))
+            fnew <- normalizePath(
+                file.path(dirname(f),
+                          paste0(mtblsAssayId[[i]], "_", basename(f))),
+                mustWork = FALSE)
             names(fnew) <- names(f)
-            file.rename(f, fnew)
+            if (!file.rename(f, fnew))
+                stop("Failed to rename cached file \"", f, "\" to \"",
+                     fnew, "\"", call. = FALSE)
             suppressWarnings(
                 bfcupdate(bfc, rids = names(f), rpath = fnew,
                           ask = FALSE, progress = FALSE))

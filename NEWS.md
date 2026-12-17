@@ -1,3 +1,9 @@
+# MsBackendMetaboLights 1.9
+
+## Changes in 1.9.1
+
+- Check if renaming the cached file succeeded in if not, throw an error message.
+
 # MsBackendMetaboLights 1.7
 
 # MsBackendMetaboLights 1.7.11

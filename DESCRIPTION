@@ -1,6 +1,6 @@
 Package: MsBackendMetaboLights
 Title: Retrieve Mass Spectrometry Data from MetaboLights
-Version: 1.9.0
+Version: 1.9.1
 Authors@R:
     c(person(given = "Johannes", family = "Rainer",
              email = "Johannes.Rainer@eurac.edu",
@@ -34,7 +34,6 @@ Imports:
     BiocFileCache,
     S4Vectors,
     methods,
-    progress,
     utils,
     MsCoreUtils (>= 1.23.8)
 Suggests:
@@ -42,7 +41,8 @@ Suggests:
     rmarkdown,
     mzR,
     knitr,
-    BiocStyle
+    BiocStyle,
+    BiocParallel
 License: Artistic-2.0
 Encoding: UTF-8
 VignetteBuilder: knitr
@@ -50,4 +50,4 @@ BugReports: https://github.com/RforMassSpectrometry/MsBackendMetaboLights/issues
 URL: https://github.com/RforMassSpectrometry/MsBackendMetaboLights
 biocViews: Infrastructure, MassSpectrometry, Metabolomics, DataImport, Proteomics
 Roxygen: list(markdown=TRUE)
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
