@@ -8,7 +8,7 @@ vignette: >
     %\VignetteEngine{knitr::rmarkdown}
     %\VignetteEncoding{UTF-8}
     %\VignettePackage{MsBackendMetaboLights}
-    %\VignetteDepends{Spectra,BiocStyle}
+    %\VignetteDepends{Spectra,BiocStyle,BiocParallel}
 ---
 
 ```{r style, echo = FALSE, results = 'asis', message=FALSE}
@@ -23,6 +23,8 @@ BiocStyle::markdown()
 ```{r, echo = FALSE, message = FALSE}
 library(Spectra)
 library(BiocStyle)
+library(BiocParallel)
+register(SerialParam())
 ```
 
 # Introduction

@@ -165,10 +165,13 @@ library(MsBackendMetaboLights)
 mtbls_list_files("MTBLS39")
 
 ## Initialize a MsBackendMetaboLights representing all MS data files of
-## the data set with the ID "MTBLS39". This will download and cache all
-## files and subsequently load and represent them in R.
+## the data set with the ID "MTBLS39" with a file name ending in "63C.cdf".
+## This will download and cache the matching files and subsequently load and
+## represent them in R. Note that by ommitting the `filePattern` parameter,
+## all files of the data set would be loaded.
 
-be <- backendInitialize(MsBackendMetaboLights(), "MTBLS39")
+be <- backendInitialize(MsBackendMetaboLights(), "MTBLS39",
+           filePattern = "63C.cdf$")
 be
 
 ## INFO: adding a small pause to ensure unit test don't fail on the
