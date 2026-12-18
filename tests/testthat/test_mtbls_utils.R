@@ -104,9 +104,9 @@ test_that(".mtbls_data_files and .mtbls_data_files_offline works", {
                  "No locally cached data files")
 
     d <- .mtbls_data_files_offline("MTBLS39", pattern = "63A.cdf")
-    expect_true(is.data.frame(a))
-    expect_true(nrow(a) == 3)
-    expect_true(all(a$mtbls_id == "MTBLS39"))
+    expect_true(is.data.frame(d))
+    expect_true(nrow(d) == 3)
+    expect_true(all(d$mtbls_id == "MTBLS39"))
     expect_equal(a$rpath, d$rpath)
 })
 
@@ -172,7 +172,6 @@ test_that(".mtbls_data_files keeps previously cached files", {
                  c("AM063A.cdf", "MN063A.cdf"))
     expect_equal(res$rpath, c(a$rpath, b$rpath))
 })
-
 
 test_that("mtbls_delete_cache works", {
     bfc <- BiocFileCache()
@@ -268,6 +267,9 @@ test_that(".bfc_cache_files works", {
     bfc <- BiocFileCache()
     p <- "ftp://ftp.ebi.ac.uk/pub/databases/metabolights/studies/public/MTBLS39/"
     fls <- c("FILES/CS073B.cdf", "FILES/MN063A.cdf")
+    res <- .bfc_cache_files(paste0(p, fls), bfc)
+    expect_true(all(file.exists(res)))
+    ## Should not re-run the query
     res <- .bfc_cache_files(paste0(p, fls), bfc)
     expect_true(all(file.exists(res)))
     ## Clean up
