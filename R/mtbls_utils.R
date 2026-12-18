@@ -450,16 +450,11 @@ mtbls_cached_data_files <- function(mtblsId = character(),
                 ## overwriting files from other data sets with same file name
                 fnew <- normalizePath(file.path(dirname(f), cached_file_name),
                                       mustWork = FALSE, winslash = "/")
-                if (!file.exists(fnew)) {
-                    if (!file.exists(f))
-                        stop("File \"", f, "\" does not exist. Failed to ",
-                             "download data from MetaboLights.", call. = FALSE)
-                    if (!file.rename(f, fnew))
-                        stop("Failed to rename cached file \"", f, "\" to \"",
-                             fnew, "\".", call. = FALSE)
-                    suppressWarnings(bfcupdate(bfc, rids = rids, rpath = fnew,
-                                               ask = FALSE, progress = FALSE))
-                }
+                if (!file.rename(f, fnew))
+                    stop("Failed to rename cached file \"", f, "\" to \"",
+                         fnew, "\".", call. = FALSE)
+                suppressWarnings(bfcupdate(bfc, rids = rids, rpath = fnew,
+                                           ask = FALSE, progress = FALSE))
                 f <- fnew
                 names(f) <- rids
             }
