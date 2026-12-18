@@ -373,7 +373,7 @@ mtbls_cached_data_files <- function(mtblsId = character(),
     bfc <- BiocFileCache()
     assay_idx <- match(rep(names(dfiles), lengths(dfiles)), anames)
     lfiles <- .bfc_cache_files(URLencode(paste0(fpath, ffiles)), bfc,
-                                paste0(mtblsId, "_", assay_idx))
+                               paste0(mtblsId, "_", assay_idx))
     ## Remove 0 size files and re-run
     fsize <- file.size(lfiles)
     fsize[is.na(fsize)] <- 0
@@ -384,9 +384,9 @@ mtbls_cached_data_files <- function(mtblsId = character(),
         b <- as.data.frame(bfcinfo(bfc))
         rid <- b$rid[b$rpath %in% lfiles[fsize == 0]]
         if (length(rid)) bfcremove(bfc, rids = rid)
-        mis <- .bfc_cache_files(URLencode(paste0(fpath, ffiles[fsize == 0])),
-                                bfc,
-                                paste0(mtblsId, "_", assay_idx[fsize == 0]))
+        mis <- .bfc_cache_files(
+            URLencode(paste0(fpath, ffiles[fsize == 0])), bfc,
+            paste0(mtblsId, "_", assay_idx[fsize == 0]))
         names(lfiles)[match(mis, lfiles)] <- names(mis)
     }
     ## Add and store metadata to the cached files
@@ -445,7 +445,7 @@ mtbls_cached_data_files <- function(mtblsId = character(),
                 stop("Failed to cache file \"", x[i], "\".", call. = FALSE)
             rids <- names(f)
             f <- normalizePath(f, winslash = "/")
-            if (basename(f) == basename(x[i])) {
+            if (!grepl(cached_file_name, f)) {
                 ## Rename file name to <MTBLS>_<ASSAY_ID>_<FILENAME> to avoid
                 ## overwriting files from other data sets with same file name
                 fnew <- normalizePath(file.path(dirname(f), cached_file_name),

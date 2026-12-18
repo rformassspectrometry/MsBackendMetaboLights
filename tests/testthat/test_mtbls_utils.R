@@ -104,9 +104,9 @@ test_that(".mtbls_data_files and .mtbls_data_files_offline works", {
                  "No locally cached data files")
 
     d <- .mtbls_data_files_offline("MTBLS39", pattern = "63A.cdf")
-    expect_true(is.data.frame(a))
-    expect_true(nrow(a) == 3)
-    expect_true(all(a$mtbls_id == "MTBLS39"))
+    expect_true(is.data.frame(d))
+    expect_true(nrow(d) == 3)
+    expect_true(all(d$mtbls_id == "MTBLS39"))
     expect_equal(a$rpath, d$rpath)
 })
 
