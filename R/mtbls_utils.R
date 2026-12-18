@@ -436,26 +436,33 @@ mtbls_cached_data_files <- function(mtblsId = character(),
 #'
 #' @noRd
 .bfc_cache_files <- function(x, bfc, mtblsAssayId = "MTBLS_1") {
-    if (length(mtblsAssayId))
-        mtblsAssayId <- rep(mtblsAssayId, length(x))
+    if (length(mtblsAssayId) != length(x))
+        mtblsAssayId <- rep(mtblsAssayId[1L], length(x))
     unlist(lapply(seq_along(x), function(i) {
         f <- retry(bfcrpath(bfc, x[i], fname = "exact"),
                    sleep_mult = .sleep_mult(), verbose = TRUE,
                    retry_on = .RETRY_PATTERN, warningsAsErrors = TRUE)
-        if (length(f) && !grepl(paste0("^", mtblsAssayId[i]), basename(f))) {
+        if (!length(f))
+            stop("Failed to cache file \"", x[i], "\".", call. = FALSE)
+        if (!grepl(paste0("^", mtblsAssayId[i]), basename(f))) {
             ## Rename file name to <MTBLS>_<ASSAY_ID>_<FILENAME> to avoid
             ## overwriting files from other data sets with same file name
-            fnew <- normalizePath(
-                file.path(dirname(f),
-                          paste0(mtblsAssayId[[i]], "_", basename(f))),
+            fnew <- normalizePath(file.path(
+                dirname(f), paste0(mtblsAssayId[[i]], "_", basename(f))),
                 mustWork = FALSE)
-            names(fnew) <- names(f)
-            if (!file.rename(f, fnew))
-                stop("Failed to rename cached file \"", f, "\" to \"",
-                     fnew, "\"", call. = FALSE)
-            suppressWarnings(
-                bfcupdate(bfc, rids = names(f), rpath = fnew,
-                          ask = FALSE, progress = FALSE))
+            rids <- names(f)
+            if (!file.exists(fnew)) {
+                f <- normalizePath(f)
+                if (!file.exists(f))
+                    stop("File \"", f, "\" does not exist. Failed to ",
+                         "download data from MetaboLights.", call. = FALSE)
+                if (!file.rename(f, fnew))
+                    stop("Failed to rename cached file \"", f, "\" to \"",
+                         fnew, "\".", call. = FALSE)
+                suppressWarnings(bfcupdate(bfc, rids = rids, rpath = fnew,
+                                           ask = FALSE, progress = FALSE))
+            }
+            names(fnew) <- rids
             f <- fnew
         }
         f
