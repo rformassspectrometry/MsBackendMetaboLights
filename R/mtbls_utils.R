@@ -513,6 +513,7 @@ mtbls_delete_cache <- function(mtblsId = character()) {
         if (length(mtblsId)) {
             rem <- b[b$mtbls_id %in% mtblsId, ]
             bfcremove(bfc, rids = rem$rid)
+            suppressWarnings(file.remove(rem$rpath)) # force deletion
         }
     }
 }
