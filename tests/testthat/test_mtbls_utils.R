@@ -269,9 +269,11 @@ test_that(".bfc_cache_files works", {
     p <- "ftp://ftp.ebi.ac.uk/pub/databases/metabolights/studies/public/MTBLS39/"
     fls <- c("FILES/CS073B.cdf", "FILES/MN063A.cdf")
     res <- .bfc_cache_files(paste0(p, fls), bfc)
+    expect_true(all(grepl("^MTBLS_1", basename(res))))
     expect_true(all(file.exists(res)))
     ## Clean up
     tmp <- bfcinfo(bfc)
     ids <- tmp$rid[tmp$rpath %in% res]
     bfcremove(bfc, rids = ids)
+    expect_true(all(!file.exists(res)))
 })

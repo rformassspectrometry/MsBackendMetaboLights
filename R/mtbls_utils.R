@@ -328,8 +328,6 @@ mtbls_cached_data_files <- function(mtblsId = character(),
 #'
 #' @importFrom BiocFileCache BiocFileCache
 #'
-#' @importFrom progress progress_bar
-#'
 #' @importMethodsFrom BiocFileCache bfcrpath bfcmeta<-
 #'
 #' @importFrom utils capture.output URLencode
@@ -375,7 +373,7 @@ mtbls_cached_data_files <- function(mtblsId = character(),
     bfc <- BiocFileCache()
     assay_idx <- match(rep(names(dfiles), lengths(dfiles)), anames)
     lfiles <- .bfc_cache_files(URLencode(paste0(fpath, ffiles)), bfc,
-                                paste0(mtblsId, "_", assay_idx))
+                               paste0(mtblsId, "_", assay_idx))
     ## Remove 0 size files and re-run
     fsize <- file.size(lfiles)
     fsize[is.na(fsize)] <- 0
@@ -430,28 +428,33 @@ mtbls_cached_data_files <- function(mtblsId = character(),
 #'
 #' @noRd
 .bfc_cache_files <- function(x, bfc, mtblsAssayId = "MTBLS_1") {
-    if (length(mtblsAssayId))
-        mtblsAssayId <- rep(mtblsAssayId, length(x))
-    pb <- progress_bar$new(format = paste0("[:bar] :current/:",
-                                           "total (:percent) in ",
-                                           ":elapsed"),
-                           total = length(x), clear = FALSE)
+    if (length(mtblsAssayId) != length(x))
+        mtblsAssayId <- rep(mtblsAssayId[1L], length(x))
     unlist(lapply(1:length(x), function(i) {
-        pb$tick()
-        invisible(capture.output(suppressMessages(
-            f <- retry(bfcrpath(bfc, x[[i]], fname = "exact"),
-                       sleep_mult = .sleep_mult(), verbose = TRUE,
-                       retry_on = .RETRY_PATTERN, warningsAsErrors = TRUE))))
-        if (length(f) && !grepl(paste0("^", mtblsAssayId[[i]]), basename(f))) {
+        f <- retry(bfcrpath(bfc, x[i], fname = "exact"),
+                   sleep_mult = .sleep_mult(), verbose = TRUE,
+                   retry_on = .RETRY_PATTERN, warningsAsErrors = TRUE)
+        if (!length(f))
+            stop("Failed to cache file \"", x[i], "\".", call. = FALSE)
+        if (!grepl(paste0("^", mtblsAssayId[i]), basename(f))) {
             ## Rename file name to <MTBLS>_<ASSAY_ID>_<FILENAME> to avoid
             ## overwriting files from other data sets with same file name
-            fnew <- file.path(dirname(f),
-                              paste0(mtblsAssayId[[i]], "_", basename(f)))
-            names(fnew) <- names(f)
-            file.rename(f, fnew)
-            suppressWarnings(
-                bfcupdate(bfc, rids = names(f), rpath = fnew,
-                          ask = FALSE, progress = FALSE))
+            fnew <- normalizePath(file.path(
+                dirname(f), paste0(mtblsAssayId[[i]], "_", basename(f))),
+                mustWork = FALSE)
+            if (!file.exists(fnew)) {
+                rids <- names(f)
+                f <- normalizePath(f)
+                if (!file.exists(f))
+                    stop("File \"", f, "\" does not exist. Failed to ",
+                         "download data from MetaboLights.", call. = FALSE)
+                if (!file.rename(f, fnew))
+                    stop("Failed to rename cached file \"", f, "\" to \"",
+                         fnew, "\".", call. = FALSE)
+                suppressWarnings(bfcupdate(bfc, rids = rids, rpath = fnew,
+                                           ask = FALSE, progress = FALSE))
+                names(fnew) <- rids
+            }
             f <- fnew
         }
         f

@@ -1,10 +1,16 @@
+# MsBackendMetaboLights 1.8
+
+## Changes in 1.8.1
+
+- Add checks that cached files are available locally before renaming.
+
 # MsBackendMetaboLights 1.7
 
-# MsBackendMetaboLights 1.7.11
+## Changes in 1.7.11
 
 - Fix examples.
 
-# MsBackendMetaboLights 1.7.10
+## Changes in 1.7.10
 
 - Fix syncing data files replacing the metadata of all previously cached
   files, which could then no longer be found offline (with
@@ -16,64 +22,64 @@
   using the same `fileName`) to become available offline. Files are not
   downloaded again.
 
-# MsBackendMetaboLights 1.7.9
+## Changes in 1.7.9
 
 - Fix assay IDs being computed from the selected assays only (`assayName`),
   causing files with the same name in different assays to overwrite each
   other when assays were synced individually (issue
   [#27](https://github.com/rformassspectrometry/MsBackendMetaboLights/issues/27)).
 
-# MsBackendMetaboLights 1.7.8
+## Changes in 1.7.8
 
 - Add sleep/delay calls to vignette to reduce failures on Bioconductor build
   systems.
 
-# MsBackendMetaboLights 1.7.7
+## Changes in 1.7.7
 
 - Internal refactoring to reduce need to load `BiocFileCache` repeatedly.
 
-# MsBackendMetaboLights 1.7.6
+## Changes in 1.7.6
 
 - Add 5 second pause to examples.
 
-# MsBackendMetaboLights 1.7.5
+## Changes in 1.7.5
 
 - Fix installation instructions.
 - Add 4 second pause to several unit tests trying to avoid MetaboLights
   connection errors.
 
-# MsBackendMetaboLights 1.7.4
+## Changes in 1.7.4
 
 - Support/handle duplicated file names across multiple assays.
 
-# MsBackendMetaboLights 1.7.3
+## Changes in 1.7.3
 
 - Support parameter `fileName` in `backendInitialize()` to load only selected
   file(s).
 
-# MsBackendMetaboLights 1.7.2
+## Changes in 1.7.2
 
 - Append the MetaboLights data set ID to locally stored/cached file names to
   avoid overwriting files with same names in different data sets.
 - Enforce ordering of returned file names in alphabetic order.
 
-# MsBackendMetaboLights 1.7.1
+## Changes in 1.7.1
 
 - Fix issue white spaces in ftp link (issue [[#16](https://github.com/rformassspectrometry/MsBackendMetaboLights/issues/16)]).
 
 # MsBackendMetaboLights 1.5
 
-# MsBackendMetaboLights 1.5.3
+## Changes in 1.5.3
 
 - Use `MsCoreUtils::retry()` instead of the internal implementation.
 - Improve fail-safe mechanism when caching MS data from MetaboLights.
 
-# MsBackendMetaboLights 1.5.2
+## Changes in 1.5.2
 
 - Add helper functions `mtbls_assay_data()`, `mtbls_sample_data()` and
   `mtbls_metadata()`.
 
-# MsBackendMetaboLights 1.5.1
+## Changes in 1.5.1
 
 - Increase number of download retries and increase waiting time in between.
 - Export the `retry()` function.
