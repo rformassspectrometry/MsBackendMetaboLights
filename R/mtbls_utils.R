@@ -421,14 +421,6 @@ mtbls_cached_data_files <- function(mtblsId = character(),
     bfcmeta(bfc, name = "MTBLS", overwrite = TRUE) <- x
 }
 
-.bfc_cache_files2 <- function(x, bfc, mtblsAssayId = "MTBLS_1") {
-    ## bfcadd(bfc, rname = "MTBLS39_1_CS063A.cdf", fpath = <url>)
-    ## bfcrpath() ... arguments to pass to `bfcadd()`. fname = "exact"
-    ## maybe use `bfcpath()` to just display the path of the resource without
-    ## bfcadd() and, if not there, manyally call bfcadd? aaah, does only take
-    ## rids, not rname.
-}
-
 #' Helper's helper to just run the caching operation on a provided set of
 #' files.
 #'
@@ -443,7 +435,7 @@ mtbls_cached_data_files <- function(mtblsId = character(),
         ## Avoid requesting the ftp server if the file is already cached
         res <- bfcquery(bfc, cached_file_name, field = "rpath")
         if (nrow(res) == 1L && file.exists(res$rpath)) {
-            f <- res$rpath
+            f <- normalizePath(res$rpath, winslash = "/")
             names(f) <- res$rid
         } else {
             f <- retry(bfcrpath(bfc, x[i], fname = "exact"),
@@ -451,11 +443,13 @@ mtbls_cached_data_files <- function(mtblsId = character(),
                        retry_on = .RETRY_PATTERN, warningsAsErrors = TRUE)
             if (!length(f))
                 stop("Failed to cache file \"", x[i], "\".", call. = FALSE)
+            rids <- names(f)
+            f <- normalizePath(f, winslash = "/")
             if (basename(f) == basename(x[i])) {
                 ## Rename file name to <MTBLS>_<ASSAY_ID>_<FILENAME> to avoid
                 ## overwriting files from other data sets with same file name
-                fnew <- file.path(dirname(f), cached_file_name)
-                rids <- names(f)
+                fnew <- normalizePath(file.path(dirname(f), cached_file_name),
+                                      mustWork = FALSE, winslash = "/")
                 if (!file.exists(fnew)) {
                     if (!file.exists(f))
                         stop("File \"", f, "\" does not exist. Failed to ",
@@ -466,8 +460,8 @@ mtbls_cached_data_files <- function(mtblsId = character(),
                     suppressWarnings(bfcupdate(bfc, rids = rids, rpath = fnew,
                                                ask = FALSE, progress = FALSE))
                 }
-                names(fnew) <- rids
                 f <- fnew
+                names(f) <- rids
             }
         }
         f
