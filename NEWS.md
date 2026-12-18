@@ -1,5 +1,10 @@
 # MsBackendMetaboLights 1.8
 
+## Changes in 1.8.2
+
+- Ensure cached data files are deleted when data set is removed.
+- Avoid querying the ftp server if data files are locally available.
+
 ## Changes in 1.8.1
 
 - Add checks that cached files are available locally before renaming.

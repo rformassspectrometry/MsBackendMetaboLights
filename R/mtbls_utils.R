@@ -384,9 +384,9 @@ mtbls_cached_data_files <- function(mtblsId = character(),
         b <- as.data.frame(bfcinfo(bfc))
         rid <- b$rid[b$rpath %in% lfiles[fsize == 0]]
         if (length(rid)) bfcremove(bfc, rids = rid)
-        mis <- .bfc_cache_files(URLencode(paste0(fpath, ffiles[fsize == 0])),
-                                bfc,
-                                paste0(mtblsId, "_", assay_idx[fsize == 0]))
+        mis <- .bfc_cache_files(
+            URLencode(paste0(fpath, ffiles[fsize == 0])), bfc,
+            paste0(mtblsId, "_", assay_idx[fsize == 0]))
         names(lfiles)[match(mis, lfiles)] <- names(mis)
     }
     ## Add and store metadata to the cached files
@@ -430,32 +430,34 @@ mtbls_cached_data_files <- function(mtblsId = character(),
 .bfc_cache_files <- function(x, bfc, mtblsAssayId = "MTBLS_1") {
     if (length(mtblsAssayId) != length(x))
         mtblsAssayId <- rep(mtblsAssayId[1L], length(x))
-    unlist(lapply(1:length(x), function(i) {
-        f <- retry(bfcrpath(bfc, x[i], fname = "exact"),
-                   sleep_mult = .sleep_mult(), verbose = TRUE,
-                   retry_on = .RETRY_PATTERN, warningsAsErrors = TRUE)
-        if (!length(f))
-            stop("Failed to cache file \"", x[i], "\".", call. = FALSE)
-        if (!grepl(paste0("^", mtblsAssayId[i]), basename(f))) {
-            ## Rename file name to <MTBLS>_<ASSAY_ID>_<FILENAME> to avoid
-            ## overwriting files from other data sets with same file name
-            fnew <- normalizePath(file.path(
-                dirname(f), paste0(mtblsAssayId[[i]], "_", basename(f))),
-                mustWork = FALSE)
-            if (!file.exists(fnew)) {
-                rids <- names(f)
-                f <- normalizePath(f)
-                if (!file.exists(f))
-                    stop("File \"", f, "\" does not exist. Failed to ",
-                         "download data from MetaboLights.", call. = FALSE)
+    unlist(lapply(seq_along(x), function(i) {
+        cached_file_name <- paste0(mtblsAssayId[i], "_", basename(x[i]))
+        ## Avoid requesting the ftp server if the file is already cached
+        res <- bfcquery(bfc, cached_file_name, field = "rpath")
+        if (nrow(res) == 1L && file.exists(res$rpath)) {
+            f <- normalizePath(res$rpath, winslash = "/")
+            names(f) <- res$rid
+        } else {
+            f <- retry(bfcrpath(bfc, x[i], fname = "exact"),
+                       sleep_mult = .sleep_mult(), verbose = TRUE,
+                       retry_on = .RETRY_PATTERN, warningsAsErrors = TRUE)
+            if (!length(f))
+                stop("Failed to cache file \"", x[i], "\".", call. = FALSE)
+            rids <- names(f)
+            f <- normalizePath(f, winslash = "/")
+            if (!grepl(cached_file_name, f)) {
+                ## Rename file name to <MTBLS>_<ASSAY_ID>_<FILENAME> to avoid
+                ## overwriting files from other data sets with same file name
+                fnew <- normalizePath(file.path(dirname(f), cached_file_name),
+                                      mustWork = FALSE, winslash = "/")
                 if (!file.rename(f, fnew))
                     stop("Failed to rename cached file \"", f, "\" to \"",
                          fnew, "\".", call. = FALSE)
                 suppressWarnings(bfcupdate(bfc, rids = rids, rpath = fnew,
                                            ask = FALSE, progress = FALSE))
-                names(fnew) <- rids
+                f <- fnew
+                names(f) <- rids
             }
-            f <- fnew
         }
         f
     }))
@@ -511,6 +513,7 @@ mtbls_delete_cache <- function(mtblsId = character()) {
         if (length(mtblsId)) {
             rem <- b[b$mtbls_id %in% mtblsId, ]
             bfcremove(bfc, rids = rem$rid)
+            suppressWarnings(file.remove(rem$rpath)) # force deletion
         }
     }
 }
