@@ -35,7 +35,7 @@ mtbls_cached_data_files() for more information."><meta property="og:image" conte
 
     <a class="navbar-brand me-2" href="../index.html">MsBackendMetaboLights</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -256,33 +256,41 @@ the MetaboLights repository.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [9] "s_MTBLS39.txt"                                                                                                  </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Initialize a MsBackendMetaboLights representing all MS data files of</span></span></span>
-<span class="r-in"><span><span class="co">## the data set with the ID "MTBLS39". This will download and cache all</span></span></span>
-<span class="r-in"><span><span class="co">## files and subsequently load and represent them in R.</span></span></span>
+<span class="r-in"><span><span class="co">## the data set with the ID "MTBLS39" with a file name ending in "63C.cdf".</span></span></span>
+<span class="r-in"><span><span class="co">## This will download and cache the matching files and subsequently load and</span></span></span>
+<span class="r-in"><span><span class="co">## represent them in R. Note that by ommitting the `filePattern` parameter,</span></span></span>
+<span class="r-in"><span><span class="co">## all files of the data set would be loaded.</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">be</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ProtGenerics/man/backendInitialize.html" class="external-link">backendInitialize</a></span><span class="op">(</span><span class="fu">MsBackendMetaboLights</span><span class="op">(</span><span class="op">)</span>, <span class="st">"MTBLS39"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">be</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ProtGenerics/man/backendInitialize.html" class="external-link">backendInitialize</a></span><span class="op">(</span><span class="fu">MsBackendMetaboLights</span><span class="op">(</span><span class="op">)</span>, <span class="st">"MTBLS39"</span>,</span></span>
+<span class="r-in"><span>           filePattern <span class="op">=</span> <span class="st">"63C.cdf$"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Used data files from the assay's column "Raw Spectral Data File" since none were available in column "Derived Spectral Data File".</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> adding rname 'ftp://ftp.ebi.ac.uk/pub/databases/metabolights/studies/public/MTBLS39/FILES/MN063C.cdf'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> adding rname 'ftp://ftp.ebi.ac.uk/pub/databases/metabolights/studies/public/MTBLS39/FILES/CS063C.cdf'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> adding rname 'ftp://ftp.ebi.ac.uk/pub/databases/metabolights/studies/public/MTBLS39/FILES/AM063C.cdf'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="va">be</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> MsBackendMetaboLights with 15141 spectra</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         msLevel     rtime scanIndex</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       &lt;integer&gt; &lt;numeric&gt; &lt;integer&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1             1  0.296192         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2             1  6.260864         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3             1 12.172544         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4             1 18.114560         4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5             1 24.000704         5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ...         ...       ...       ...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15137         1   2682.53       598</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15138         1   2686.97       599</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15139         1   2691.45       600</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15140         1   2695.90       601</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15141         1   2700.36       602</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> MsBackendMetaboLights with 1656 spectra</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        msLevel     rtime scanIndex</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      &lt;integer&gt; &lt;numeric&gt; &lt;integer&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1            1   0.29824         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2            1   6.23072         2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3            1  12.12077         3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4            1  18.01267         4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5            1  23.91277         5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ...        ...       ...       ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1652         1   2681.75       543</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1653         1   2686.43       544</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1654         1   2691.11       545</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1655         1   2695.75       546</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1656         1   2700.32       547</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ... 38 more variables/columns.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> file(s):</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> MTBLS39_1_AM063A.cdf</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> MTBLS39_1_AM063B.cdf</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> MTBLS39_1_AM063C.cdf</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ... 24 more files</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> MTBLS39_1_CS063C.cdf</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> MTBLS39_1_MN063C.cdf</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## INFO: adding a small pause to ensure unit test don't fail on the</span></span></span>
 <span class="r-in"><span><span class="co">## Bioconductor build systems</span></span></span>

@@ -207,33 +207,41 @@ mtbls_list_files("MTBLS39")
 #> [9] "s_MTBLS39.txt"                                                                                                  
 
 ## Initialize a MsBackendMetaboLights representing all MS data files of
-## the data set with the ID "MTBLS39". This will download and cache all
-## files and subsequently load and represent them in R.
+## the data set with the ID "MTBLS39" with a file name ending in "63C.cdf".
+## This will download and cache the matching files and subsequently load and
+## represent them in R. Note that by ommitting the `filePattern` parameter,
+## all files of the data set would be loaded.
 
-be <- backendInitialize(MsBackendMetaboLights(), "MTBLS39")
+be <- backendInitialize(MsBackendMetaboLights(), "MTBLS39",
+           filePattern = "63C.cdf$")
 #> Used data files from the assay's column "Raw Spectral Data File" since none were available in column "Derived Spectral Data File".
+#> adding rname 'ftp://ftp.ebi.ac.uk/pub/databases/metabolights/studies/public/MTBLS39/FILES/MN063C.cdf'
+#> 
+#> adding rname 'ftp://ftp.ebi.ac.uk/pub/databases/metabolights/studies/public/MTBLS39/FILES/CS063C.cdf'
+#> 
+#> adding rname 'ftp://ftp.ebi.ac.uk/pub/databases/metabolights/studies/public/MTBLS39/FILES/AM063C.cdf'
+#> 
 be
-#> MsBackendMetaboLights with 15141 spectra
-#>         msLevel     rtime scanIndex
-#>       <integer> <numeric> <integer>
-#> 1             1  0.296192         1
-#> 2             1  6.260864         2
-#> 3             1 12.172544         3
-#> 4             1 18.114560         4
-#> 5             1 24.000704         5
-#> ...         ...       ...       ...
-#> 15137         1   2682.53       598
-#> 15138         1   2686.97       599
-#> 15139         1   2691.45       600
-#> 15140         1   2695.90       601
-#> 15141         1   2700.36       602
+#> MsBackendMetaboLights with 1656 spectra
+#>        msLevel     rtime scanIndex
+#>      <integer> <numeric> <integer>
+#> 1            1   0.29824         1
+#> 2            1   6.23072         2
+#> 3            1  12.12077         3
+#> 4            1  18.01267         4
+#> 5            1  23.91277         5
+#> ...        ...       ...       ...
+#> 1652         1   2681.75       543
+#> 1653         1   2686.43       544
+#> 1654         1   2691.11       545
+#> 1655         1   2695.75       546
+#> 1656         1   2700.32       547
 #>  ... 38 more variables/columns.
 #> 
 #> file(s):
-#> MTBLS39_1_AM063A.cdf
-#> MTBLS39_1_AM063B.cdf
 #> MTBLS39_1_AM063C.cdf
-#>  ... 24 more files
+#> MTBLS39_1_CS063C.cdf
+#> MTBLS39_1_MN063C.cdf
 
 ## INFO: adding a small pause to ensure unit test don't fail on the
 ## Bioconductor build systems
