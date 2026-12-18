@@ -270,6 +270,9 @@ test_that(".bfc_cache_files works", {
     fls <- c("FILES/CS073B.cdf", "FILES/MN063A.cdf")
     res <- .bfc_cache_files(paste0(p, fls), bfc)
     expect_true(all(file.exists(res)))
+    ## Should not re-run the query
+    res <- .bfc_cache_files(paste0(p, fls), bfc)
+    expect_true(all(file.exists(res)))
     ## Clean up
     tmp <- bfcinfo(bfc)
     ids <- tmp$rid[tmp$rpath %in% res]

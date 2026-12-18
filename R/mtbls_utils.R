@@ -439,31 +439,38 @@ mtbls_cached_data_files <- function(mtblsId = character(),
     if (length(mtblsAssayId) != length(x))
         mtblsAssayId <- rep(mtblsAssayId[1L], length(x))
     unlist(lapply(seq_along(x), function(i) {
-        f <- retry(bfcrpath(bfc, x[i], fname = "exact"),
-                   sleep_mult = .sleep_mult(), verbose = TRUE,
-                   retry_on = .RETRY_PATTERN, warningsAsErrors = TRUE)
-        if (!length(f))
-            stop("Failed to cache file \"", x[i], "\".", call. = FALSE)
-        if (!grepl(paste0("^", mtblsAssayId[i]), basename(f))) {
-            ## Rename file name to <MTBLS>_<ASSAY_ID>_<FILENAME> to avoid
-            ## overwriting files from other data sets with same file name
-            fnew <- normalizePath(file.path(
-                dirname(f), paste0(mtblsAssayId[[i]], "_", basename(f))),
-                mustWork = FALSE)
-            rids <- names(f)
-            if (!file.exists(fnew)) {
-                f <- normalizePath(f)
-                if (!file.exists(f))
-                    stop("File \"", f, "\" does not exist. Failed to ",
-                         "download data from MetaboLights.", call. = FALSE)
-                if (!file.rename(f, fnew))
-                    stop("Failed to rename cached file \"", f, "\" to \"",
-                         fnew, "\".", call. = FALSE)
-                suppressWarnings(bfcupdate(bfc, rids = rids, rpath = fnew,
-                                           ask = FALSE, progress = FALSE))
+        cached_file_name <- paste0(mtblsAssayId[i], "_", basename(x[i]))
+        ## Avoid requesting the ftp server if the file is already cached
+        res <- bfcquery(bfc, cached_file_name, field = "rpath")
+        if (nrow(res) == 1L && file.exists(res$rpath)) {
+            f <- res$rpath
+            names(f) <- res$rid
+        } else {
+            f <- retry(bfcrpath(bfc, x[i], fname = "exact"),
+                       sleep_mult = .sleep_mult(), verbose = TRUE,
+                       retry_on = .RETRY_PATTERN, warningsAsErrors = TRUE)
+            if (!length(f))
+                stop("Failed to cache file \"", x[i], "\".", call. = FALSE)
+            if (basename(f) == basename(x[i])) {
+                ## Rename file name to <MTBLS>_<ASSAY_ID>_<FILENAME> to avoid
+                ## overwriting files from other data sets with same file name
+                fnew <- normalizePath(file.path(dirname(f), cached_file_name),
+                                      mustWork = FALSE)
+                rids <- names(f)
+                if (!file.exists(fnew)) {
+                    f <- normalizePath(f)
+                    if (!file.exists(f))
+                        stop("File \"", f, "\" does not exist. Failed to ",
+                             "download data from MetaboLights.", call. = FALSE)
+                    if (!file.rename(f, fnew))
+                        stop("Failed to rename cached file \"", f, "\" to \"",
+                             fnew, "\".", call. = FALSE)
+                    suppressWarnings(bfcupdate(bfc, rids = rids, rpath = fnew,
+                                               ask = FALSE, progress = FALSE))
+                }
+                names(fnew) <- rids
+                f <- fnew
             }
-            names(fnew) <- rids
-            f <- fnew
         }
         f
     }))
