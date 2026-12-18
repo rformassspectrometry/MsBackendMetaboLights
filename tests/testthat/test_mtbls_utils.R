@@ -173,7 +173,6 @@ test_that(".mtbls_data_files keeps previously cached files", {
     expect_equal(res$rpath, c(a$rpath, b$rpath))
 })
 
-
 test_that("mtbls_delete_cache works", {
     bfc <- BiocFileCache()
     l <- length(bfc)

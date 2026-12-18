@@ -454,11 +454,9 @@ mtbls_cached_data_files <- function(mtblsId = character(),
             if (basename(f) == basename(x[i])) {
                 ## Rename file name to <MTBLS>_<ASSAY_ID>_<FILENAME> to avoid
                 ## overwriting files from other data sets with same file name
-                fnew <- normalizePath(file.path(dirname(f), cached_file_name),
-                                      mustWork = FALSE)
+                fnew <- file.path(dirname(f), cached_file_name)
                 rids <- names(f)
                 if (!file.exists(fnew)) {
-                    f <- normalizePath(f)
                     if (!file.exists(f))
                         stop("File \"", f, "\" does not exist. Failed to ",
                              "download data from MetaboLights.", call. = FALSE)
