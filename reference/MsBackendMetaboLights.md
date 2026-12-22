@@ -215,11 +215,8 @@ mtbls_list_files("MTBLS39")
 be <- backendInitialize(MsBackendMetaboLights(), "MTBLS39",
            filePattern = "63C.cdf$")
 #> Used data files from the assay's column "Raw Spectral Data File" since none were available in column "Derived Spectral Data File".
-#> adding rname 'ftp://ftp.ebi.ac.uk/pub/databases/metabolights/studies/public/MTBLS39/FILES/MN063C.cdf'
 #> 
-#> adding rname 'ftp://ftp.ebi.ac.uk/pub/databases/metabolights/studies/public/MTBLS39/FILES/CS063C.cdf'
 #> 
-#> adding rname 'ftp://ftp.ebi.ac.uk/pub/databases/metabolights/studies/public/MTBLS39/FILES/AM063C.cdf'
 #> 
 be
 #> MsBackendMetaboLights with 1656 spectra
