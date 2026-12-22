@@ -1,5 +1,9 @@
 # MsBackendMetaboLights 1.9
 
+## Changes in 1.9.3
+
+- Add additional information if cached file renaming did not work.
+
 ## Changes in 1.9.2
 
 - Avoid querying the MetaboLights ftp server if file is already locally cached.
