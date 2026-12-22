@@ -17,7 +17,9 @@ importClassesFrom(Spectra,MsBackendDataFrame)
 importClassesFrom(Spectra,MsBackendMzR)
 importFrom(BiocFileCache,
   BiocFileCache,
+  bfcadd,
   bfcinfo,
+  bfcquery,
   bfcremove,
   bfcupdate
 )
