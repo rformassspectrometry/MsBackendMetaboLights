@@ -290,9 +290,11 @@ test_that(".bfc_cache_files works", {
     dfile <- sub(dfiles[1L], pattern = "MTBLS_1_", replacement = "")
     file.rename(dfiles[1L], dfile)
     rid_manual <- bfcadd(bfc, paste0(p, fls[1]), fpath = dfile, fname = "exact")
+    ts_manual <- bfcinfo(bfc, rids = names(rid_manual))$create_time
     res <- .bfc_cache_files(paste0(p, fls[1L]), bfc)
     expect_true(file.exists(res))
     expect_true(file.exists(rid_manual))
+    expect_equal(bfcinfo(bfc, rids = names(rid_manual))$create_time, ts_manual)
 
     ## Clean up
     bfcremove(bfc, rids = c(names(rid_manual), names(res)))
