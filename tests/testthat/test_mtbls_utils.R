@@ -104,9 +104,9 @@ test_that(".mtbls_data_files and .mtbls_data_files_offline works", {
                  "No locally cached data files")
 
     d <- .mtbls_data_files_offline("MTBLS39", pattern = "63A.cdf")
-    expect_true(is.data.frame(a))
-    expect_true(nrow(a) == 3)
-    expect_true(all(a$mtbls_id == "MTBLS39"))
+    expect_true(is.data.frame(d))
+    expect_true(nrow(d) == 3)
+    expect_true(all(d$mtbls_id == "MTBLS39"))
     expect_equal(a$rpath, d$rpath)
 })
 
@@ -172,7 +172,6 @@ test_that(".mtbls_data_files keeps previously cached files", {
                  c("AM063A.cdf", "MN063A.cdf"))
     expect_equal(res$rpath, c(a$rpath, b$rpath))
 })
-
 
 test_that("mtbls_delete_cache works", {
     bfc <- BiocFileCache()
@@ -268,12 +267,41 @@ test_that(".bfc_cache_files works", {
     bfc <- BiocFileCache()
     p <- "ftp://ftp.ebi.ac.uk/pub/databases/metabolights/studies/public/MTBLS39/"
     fls <- c("FILES/CS073B.cdf", "FILES/MN063A.cdf")
+
+    ## Manually cache the first file. this should then not be deleted.
+    rid_manual <- bfcadd(bfc, paste0(p, fls[1]), fname = "exact")
+
     res <- .bfc_cache_files(paste0(p, fls), bfc)
-    expect_true(all(grepl("^MTBLS_1", basename(res))))
     expect_true(all(file.exists(res)))
+    expect_true(file.exists(rid_manual))
+
+    ## Copy files to temporary folder
+    dfiles <- file.path(tempdir(), basename(res))
+    file.copy(res, dfiles, overwrite = TRUE)
+    ## Should not re-run the query
+    res2 <- .bfc_cache_files(paste0(p, fls), bfc)
+    expect_true(all(file.exists(res)))
+    expect_equal(res, res2)
+
     ## Clean up
-    tmp <- bfcinfo(bfc)
-    ids <- tmp$rid[tmp$rpath %in% res]
-    bfcremove(bfc, rids = ids)
-    expect_true(all(!file.exists(res)))
+    bfcremove(bfc, rids = c(names(rid_manual), names(res)))
+
+    ## Original file is present; should not be removed.
+    dfile <- sub(dfiles[1L], pattern = "MTBLS_1_", replacement = "")
+    file.rename(dfiles[1L], dfile)
+    rid_manual <- bfcadd(bfc, paste0(p, fls[1]), fpath = dfile, fname = "exact")
+    res <- .bfc_cache_files(paste0(p, fls[1L]), bfc)
+    expect_true(file.exists(res))
+    expect_true(file.exists(rid_manual))
+
+    ## Clean up
+    bfcremove(bfc, rids = c(names(rid_manual), names(res)))
+
+    ## Check errors; file.copy not working.
+    with_mocked_bindings(
+        "file.copy" = function(from, to, overwrite = recursive,
+                               recursive = FALSE) FALSE,
+        code = expect_error(.bfc_cache_files(paste0(p, fls[1L]), bfc),
+                            "Failed to rename")
+    )
 })

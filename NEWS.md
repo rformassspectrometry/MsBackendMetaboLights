@@ -1,5 +1,12 @@
 # MsBackendMetaboLights 1.8
 
+## Changes in 1.8.3
+
+- Re-implementation of the internal caching function to ensure a) no queries to
+  the ftp server are done if the data is already cached, b) caching data files
+  does not interfere/delete any previous caches of the same data files and c)
+  renaming of cached files works also across file system boundaries.
+
 ## Changes in 1.8.2
 
 - Ensure cached data files are deleted when data set is removed.

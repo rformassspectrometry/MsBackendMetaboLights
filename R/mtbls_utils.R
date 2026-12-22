@@ -422,9 +422,16 @@ mtbls_cached_data_files <- function(mtblsId = character(),
 }
 
 #' Helper's helper to just run the caching operation on a provided set of
-#' files.
+#' files. This function:
 #'
-#' @importFrom BiocFileCache bfcupdate
+#' - checks if the files are already cached and returns the cached file
+#' - if it's not present in the cache, it downloads and caches it
+#' - finally, it renames the cached file to a unique name based on the MTBLS ID
+#'   and assay ID. Importantly, the function uses `file.copy()` instead of
+#'   `file.rename()` to avoid issues with different file systems (e.g. network
+#'   drives) and to ensure to not rename/overwrite a file previously cached.
+#'
+#' @importFrom BiocFileCache bfcupdate bfcadd bfcquery bfcremove
 #'
 #' @noRd
 .bfc_cache_files <- function(x, bfc, mtblsAssayId = "MTBLS_1") {
@@ -432,36 +439,41 @@ mtbls_cached_data_files <- function(mtblsId = character(),
         mtblsAssayId <- rep(mtblsAssayId[1L], length(x))
     unlist(lapply(seq_along(x), function(i) {
         cached_file_name <- paste0(mtblsAssayId[i], "_", basename(x[i]))
-        ## Avoid requesting the ftp server if the file is already cached
-        res <- bfcquery(bfc, cached_file_name, field = "rpath")
-        if (nrow(res) == 1L && file.exists(res$rpath)) {
-            f <- normalizePath(res$rpath, winslash = "/")
-            names(f) <- res$rid
-        } else {
-            f <- retry(bfcrpath(bfc, x[i], fname = "exact"),
-                       sleep_mult = .sleep_mult(), verbose = TRUE,
-                       retry_on = .RETRY_PATTERN, warningsAsErrors = TRUE)
-            if (!length(f))
-                stop("Failed to cache file \"", x[i], "\".", call. = FALSE)
-            rids <- names(f)
-            f <- normalizePath(f, winslash = "/")
-            if (!grepl(cached_file_name, f)) {
-                ## Rename file name to <MTBLS>_<ASSAY_ID>_<FILENAME> to avoid
-                ## overwriting files from other data sets with same file name
-                fnew <- normalizePath(file.path(dirname(f), cached_file_name),
-                                      mustWork = FALSE, winslash = "/")
-                if (!file.rename(f, fnew))
-                    stop("Failed to rename cached file \"", f, "\" to \"",
-                         fnew, "\".", call. = FALSE)
-                suppressWarnings(bfcupdate(bfc, rids = rids, rpath = fnew,
-                                           ask = FALSE, progress = FALSE))
-                f <- fnew
-                names(f) <- rids
-            }
+        res <- as.data.frame(bfcquery(bfc, x[i], field = "rname"))
+        if (length(idx <- grep(cached_file_name, res$rpath))) {
+            ## File already cached with the correct name, just return the path
+            f <- normalizePath(res$rpath[idx[1L]], winslash = "/")
+            names(f) <- res$rid[idx[1L]]
+            return(f)
         }
+        f <- retry(bfcadd(bfc, rname = x[i], fname = "exact"),
+                   sleep_mult = .sleep_mult(), verbose = TRUE,
+                   retry_on = .RETRY_PATTERN, warningsAsErrors = TRUE)
+        rids <- names(f)
+        f <- normalizePath(f, winslash = "/")
+        fnew <- normalizePath(file.path(dirname(f), cached_file_name),
+                              mustWork = FALSE, winslash = "/")
+        if (!file.copy(f, fnew, overwrite = TRUE)) {
+            bfcremove(bfc, rids = rids)
+            stop("Failed to rename cached file \"", f, "\" to \"", fnew, "\".",
+                 call. = FALSE)
+        }
+        suppressWarnings(bfcupdate(bfc, rids = rids, rpath = fnew,
+                                   ask = FALSE, progress = FALSE))
+        if (nrow(res)) {
+            if (!any(normalizePath(res$rpath, winslash = "/",
+                                   mustWork = FALSE) == f)) unlink(f)
+        } else unlink(f)
+        f <- fnew
+        names(f) <- rids
         f
     }))
 }
+
+#' This is to allow mocking of `file.copy()` in unit tests.
+#'
+#' @noRd
+file.copy <- NULL
 
 #' Check for a given MTBLS ID and assay IDs/file names if we have cached data
 #' files. This function is supposed to work also offline using only previously
