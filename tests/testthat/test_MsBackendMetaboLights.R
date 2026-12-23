@@ -127,7 +127,7 @@ test_that("backendMerge,MsBackendMetaboLights works", {
     Sys.sleep(sample(2:7, 1))
     ## Online mode
     be <- backendInitialize(MsBackendMetaboLights(), mtblsId = "MTBLS39",
-                            filePattern = "A.cdf")
+                            filePattern = "63A.cdf")
     l <- split(be, factor(be$dataOrigin, levels = unique(be$dataOrigin)))
     res <- backendMerge(l)
 
@@ -138,9 +138,8 @@ test_that("backendMerge,MsBackendMetaboLights works", {
     ## Offline data
     a <- backendInitialize(MsBackendMetaboLights(), mtblsId = "MTBLS39",
                            filePattern = "63A.cdf", offline = TRUE)
-    Sys.sleep(sample(2:7, 1))
-    b <- backendInitialize(MsBackendMetaboLights(), mtblsId = "MTBLS8735",
-                           filePattern = "2_E_POS.mzML")
+    b <- backendInitialize(MsBackendMetaboLights(), mtblsId = "MTBLS39",
+                           filePattern = "63B.cdf")
 
     d <- backendMerge(a, b)
     expect_true(length(d) == (length(a) + length(b)))

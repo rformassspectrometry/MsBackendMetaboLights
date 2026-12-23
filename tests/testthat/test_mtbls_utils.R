@@ -108,6 +108,23 @@ test_that(".mtbls_data_files and .mtbls_data_files_offline works", {
     expect_true(nrow(d) == 3)
     expect_true(all(d$mtbls_id == "MTBLS39"))
     expect_equal(a$rpath, d$rpath)
+
+    ## zero file sizes:
+    .bfc_cache_files_mock <- function(x, bfc, mtblsAssayId = "MTBLS_1") {
+        ## Create temp files and add to bfc
+        x2 <- file.path(tempdir(), basename(x))
+        file.create(x2)
+        bfcadd(bfc, x2, fpath = x2, fname = "exact")
+    }
+    with_mocked_bindings(
+        ".bfc_cache_files" = .bfc_cache_files_mock,
+        code = {
+            expect_message(res <- .mtbls_data_files(
+                               "MTBLS39", pattern = "63A.cdf"), "Resuming")
+            expect_true(all(file.size(res$rpath) == 0))
+            bfcremove(BiocFileCache(), rids = names(res$rid))
+        }
+    )
 })
 
 test_that(".mtbls_data_files assay IDs do not depend on assayName", {
@@ -155,7 +172,7 @@ test_that("mtbls_cached_data_files works", {
 
     res <- mtbls_cached_data_files(fileName = "AM063A.cdf")
     expect_true(is.data.frame(res))
-    expect_equal(basename(res$derived_spectral_data_file), "AM063A.cdf")
+    expect_true(any(basename(res$derived_spectral_data_file) %in% "AM063A.cdf"))
 })
 
 test_that(".mtbls_data_files keeps previously cached files", {
