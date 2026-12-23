@@ -17,8 +17,8 @@ test_that("mtbls_ftp_path works", {
 
 test_that("mtbls_list_files works", {
     Sys.sleep(sample(2:7, 1))
-    res <- mtbls_list_files("MTBLS8735", pattern = "^a_")
-    expect_true(length(res) == 2)
+    res <- mtbls_list_files("MTBLS1", pattern = "^a_")
+    expect_true(length(res) == 1)
     expect_error(mtbls_list_files("AAA"), "Failed to connect")
 })
 
@@ -128,28 +128,24 @@ test_that(".mtbls_data_files and .mtbls_data_files_offline works", {
 })
 
 test_that(".mtbls_data_files assay IDs do not depend on assayName", {
-    neg <- "a_MTBLS11656_LC-MS_negative_reverse-phase_metabolite_profiling.txt"
-    pos <- "a_MTBLS11656_LC-MS_positive_reverse-phase_metabolite_profiling.txt"
-    mtbls_delete_cache("MTBLS11656")
-
-    Sys.sleep(sample(2:7, 1))
-    a <- .mtbls_data_files("MTBLS11656", assayName = neg, pattern = "mzXML$",
-                           fileName = "B-119.mzXML")
-    Sys.sleep(sample(2:7, 1))
-    b <- .mtbls_data_files("MTBLS11656", assayName = pos, pattern = "mzXML$",
-                           fileName = "B-119.mzXML")
+    neg <- "a_MTBLS10742_LC-MS_negative_reverse-phase_metabolite_profiling.txt"
+    pos <- "a_MTBLS10742_LC-MS_positive_reverse-phase_metabolite_profiling.txt"
+    mtbid <- "MTBLS10742"
+    mtbls_delete_cache(mtbid)
+    a <- .mtbls_data_files(mtbid, assayName = neg, pattern = "zip$",
+                           fileName = "H100.zip")
+    b = .mtbls_data_files(mtbid, assayName = pos, pattern = "zip$",
+                           fileName = "H100.zip")
     expect_equal(a$mtbls_assay_id, 1L)
     expect_equal(b$mtbls_assay_id, 2L)
     expect_true(a$rpath != b$rpath)
     expect_true(file.size(a$rpath) != file.size(b$rpath))
 
-    Sys.sleep(sample(2:7, 1))
-    ab <- .mtbls_data_files("MTBLS11656", pattern = "mzXML$",
-                            fileName = "B-119.mzXML")
+    ab <- .mtbls_data_files(mtbid, pattern = "zip$",
+                            fileName = "H100.zip")
     expect_equal(ab$mtbls_assay_id, c(1L, 2L))
     expect_equal(ab$rpath, c(a$rpath, b$rpath))
-
-    mtbls_delete_cache("MTBLS11656")
+    mtbls_delete_cache(mtbid)
 })
 
 test_that("mtbls_sync_data_files works", {

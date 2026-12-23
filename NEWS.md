@@ -1,5 +1,9 @@
 # MsBackendMetaboLights 1.9
 
+## Changes in 1.9.4
+
+- Use unit test files with smaller file size.
+
 ## Changes in 1.9.3
 
 - Add additional information if cached file renaming did not work.
