@@ -291,11 +291,6 @@ mtbls_cached_data_files <- function(mtblsId = character(),
     res
 }
 
-.mtbls_fix_file_names <- function(mtblsId = character(),
-                                  fileName = character()) {
-    paste0(mtblsId, "_", fileName)
-}
-
 #' Get information on data files for a given MTBLS ID/assay eventually
 #' downloading and caching them. This function needs an active internet
 #' connection as it queries the MTBLS ftp server for available data files

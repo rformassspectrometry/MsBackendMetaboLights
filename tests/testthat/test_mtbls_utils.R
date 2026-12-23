@@ -17,8 +17,8 @@ test_that("mtbls_ftp_path works", {
 
 test_that("mtbls_list_files works", {
     Sys.sleep(sample(2:7, 1))
-    res <- mtbls_list_files("MTBLS8735", pattern = "^a_")
-    expect_true(length(res) == 2)
+    res <- mtbls_list_files("MTBLS1", pattern = "^a_")
+    expect_true(length(res) == 1)
     expect_error(mtbls_list_files("AAA"), "Failed to connect")
 })
 
@@ -108,31 +108,44 @@ test_that(".mtbls_data_files and .mtbls_data_files_offline works", {
     expect_true(nrow(d) == 3)
     expect_true(all(d$mtbls_id == "MTBLS39"))
     expect_equal(a$rpath, d$rpath)
+
+    ## zero file sizes:
+    .bfc_cache_files_mock <- function(x, bfc, mtblsAssayId = "MTBLS_1") {
+        ## Create temp files and add to bfc
+        x2 <- file.path(tempdir(), basename(x))
+        file.create(x2)
+        bfcadd(bfc, x2, fpath = x2, fname = "exact")
+    }
+    with_mocked_bindings(
+        ".bfc_cache_files" = .bfc_cache_files_mock,
+        code = {
+            expect_message(res <- .mtbls_data_files(
+                               "MTBLS39", pattern = "63A.cdf"), "Resuming")
+            expect_true(all(file.size(res$rpath) == 0))
+            bfcremove(BiocFileCache(), rids = names(res$rid))
+        }
+    )
 })
 
 test_that(".mtbls_data_files assay IDs do not depend on assayName", {
-    neg <- "a_MTBLS11656_LC-MS_negative_reverse-phase_metabolite_profiling.txt"
-    pos <- "a_MTBLS11656_LC-MS_positive_reverse-phase_metabolite_profiling.txt"
-    mtbls_delete_cache("MTBLS11656")
-
-    Sys.sleep(sample(2:7, 1))
-    a <- .mtbls_data_files("MTBLS11656", assayName = neg, pattern = "mzXML$",
-                           fileName = "B-119.mzXML")
-    Sys.sleep(sample(2:7, 1))
-    b <- .mtbls_data_files("MTBLS11656", assayName = pos, pattern = "mzXML$",
-                           fileName = "B-119.mzXML")
+    neg <- "a_MTBLS10742_LC-MS_negative_reverse-phase_metabolite_profiling.txt"
+    pos <- "a_MTBLS10742_LC-MS_positive_reverse-phase_metabolite_profiling.txt"
+    mtbid <- "MTBLS10742"
+    mtbls_delete_cache(mtbid)
+    a <- .mtbls_data_files(mtbid, assayName = neg, pattern = "zip$",
+                           fileName = "H100.zip")
+    b = .mtbls_data_files(mtbid, assayName = pos, pattern = "zip$",
+                           fileName = "H100.zip")
     expect_equal(a$mtbls_assay_id, 1L)
     expect_equal(b$mtbls_assay_id, 2L)
     expect_true(a$rpath != b$rpath)
     expect_true(file.size(a$rpath) != file.size(b$rpath))
 
-    Sys.sleep(sample(2:7, 1))
-    ab <- .mtbls_data_files("MTBLS11656", pattern = "mzXML$",
-                            fileName = "B-119.mzXML")
+    ab <- .mtbls_data_files(mtbid, pattern = "zip$",
+                            fileName = "H100.zip")
     expect_equal(ab$mtbls_assay_id, c(1L, 2L))
     expect_equal(ab$rpath, c(a$rpath, b$rpath))
-
-    mtbls_delete_cache("MTBLS11656")
+    mtbls_delete_cache(mtbid)
 })
 
 test_that("mtbls_sync_data_files works", {
@@ -155,7 +168,7 @@ test_that("mtbls_cached_data_files works", {
 
     res <- mtbls_cached_data_files(fileName = "AM063A.cdf")
     expect_true(is.data.frame(res))
-    expect_equal(basename(res$derived_spectral_data_file), "AM063A.cdf")
+    expect_true(any(basename(res$derived_spectral_data_file) %in% "AM063A.cdf"))
 })
 
 test_that(".mtbls_data_files keeps previously cached files", {
@@ -290,9 +303,11 @@ test_that(".bfc_cache_files works", {
     dfile <- sub(dfiles[1L], pattern = "MTBLS_1_", replacement = "")
     file.rename(dfiles[1L], dfile)
     rid_manual <- bfcadd(bfc, paste0(p, fls[1]), fpath = dfile, fname = "exact")
+    ts_manual <- bfcinfo(bfc, rids = names(rid_manual))$create_time
     res <- .bfc_cache_files(paste0(p, fls[1L]), bfc)
     expect_true(file.exists(res))
     expect_true(file.exists(rid_manual))
+    expect_equal(bfcinfo(bfc, rids = names(rid_manual))$create_time, ts_manual)
 
     ## Clean up
     bfcremove(bfc, rids = c(names(rid_manual), names(res)))

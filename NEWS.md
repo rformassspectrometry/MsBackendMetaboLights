@@ -1,5 +1,9 @@
 # MsBackendMetaboLights 1.8
 
+## Changes in 1.8.4
+
+- Use smaller-sized unit test files.
+
 ## Changes in 1.8.3
 
 - Re-implementation of the internal caching function to ensure a) no queries to
